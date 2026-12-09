@@ -8,43 +8,31 @@ import { Text } from '@/components/Text'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { FLX } from '@/lib/theme'
 
-interface SeasonPass {
+// GET /v2/seasons/:year/cards: the cards on sale, priced as on teeflx.com
+interface RoundCard {
   id: string
   name: string
-  title: string | null
-  price: { value: string; currency: string }
-  description: string | null
-  type: 'FULL' | 'SPLIT'
-  maxSplits: number | null
+  price: number
+  roundsIncluded: number
 }
 
-interface Season {
-  playEndsAt: string
+interface UnlimitedCard {
+  id: string
+  name: string
+  monthly: number
+  payments: number
+  upFrontPrice: number | null
+  purchasableMonths: number[]
 }
 
-interface SeasonResponse {
-  seasonYear: number
-  season: Season | null
-  seasonPasses: SeasonPass[]
-}
-
-// ── Pricing helpers (ported from teeflx-golfer) ───────────────────────────────
-
-function getSplitPrice(pass: SeasonPass): number {
-  return parseFloat(pass.price.value) / (pass.maxSplits ?? 7)
-}
-
-function getRemainingSeasonMonths(maxSplits: number = 7, seasonEndMonth: number = 9): number {
-  const currentMonth = new Date().getMonth() // 0-indexed
-  const startMonth = seasonEndMonth - maxSplits + 1
-  if (currentMonth >= startMonth && currentMonth <= seasonEndMonth) {
-    return seasonEndMonth - currentMonth + 1
-  }
-  return maxSplits // pre-season — all installments apply
+interface CardsResponse {
+  year: number
+  cards: UnlimitedCard[]
+  packs: RoundCard[]
 }
 
 function formatPrice(value: number): string {
-  return value.toLocaleString('da-DK', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+  return value.toLocaleString('da-DK', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
 }
 
 const PERKS = [
@@ -55,88 +43,56 @@ const PERKS = [
 ]
 // ─────────────────────────────────────────────────────────────────────────────
 
-function PlanCard({ pass, allPasses, seasonEndMonth }: {
-  pass: SeasonPass
-  allPasses: SeasonPass[]
-  seasonEndMonth: number
+function CardRow({ name, detail, price, unit, note, highlight }: {
+  name: string
+  detail: string
+  price: string
+  unit: string
+  note?: string
+  highlight?: boolean
 }) {
-  const isSplit = pass.type === 'SPLIT'
-  const isFull = pass.type === 'FULL'
-  const maxSplits = pass.maxSplits ?? 7
-  const remaining = getRemainingSeasonMonths(maxSplits, seasonEndMonth)
-
-  const monthlyPrice = isSplit ? getSplitPrice(pass) : null
-  const splitTotal = monthlyPrice !== null ? monthlyPrice * remaining : null
-  const fullPrice = isFull ? parseFloat(pass.price.value) : null
-
-  // Savings vs split total (only shown on FULL card when SPLIT also exists)
-  const splitPass = allPasses.find(p => p.type === 'SPLIT')
-  const savings = isFull && splitPass
-    ? Math.max(0, getSplitPrice(splitPass) * getRemainingSeasonMonths(splitPass.maxSplits ?? 7, seasonEndMonth) - (fullPrice ?? 0))
-    : 0
-
   return (
     <View style={{
-      flex: 1,
-      backgroundColor: isFull ? FLX.goldTint : FLX.card,
+      backgroundColor: highlight ? FLX.goldTint : FLX.card,
       borderRadius: 16,
       padding: 16,
-      borderWidth: isFull ? 1 : 0,
-      borderColor: FLX.gold,
+      borderWidth: 1,
+      borderColor: highlight ? FLX.gold : FLX.line,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
     }}>
-      <Text style={{ color: isFull ? FLX.gold : FLX.mistDim, fontSize: 10, fontWeight: 'bold', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 8 }}>
-        {isSplit ? 'Månedlig' : 'Fuld betaling'}
-      </Text>
-
-      {isSplit && monthlyPrice !== null ? (
-        <>
-          <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>
-            {formatPrice(monthlyPrice)}
-            <Text style={{ color: FLX.mistDim, fontSize: 13, fontWeight: 'normal' }}> kr./md</Text>
-          </Text>
-          <Text style={{ color: FLX.mistDim, fontSize: 11, marginTop: 6, lineHeight: 16 }}>
-            {remaining} rater · {formatPrice(splitTotal!)} kr. i alt
-          </Text>
-        </>
-      ) : (
-        <>
-          <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>
-            {formatPrice(fullPrice!)}
-            <Text style={{ color: FLX.mistDim, fontSize: 13, fontWeight: 'normal' }}> kr.</Text>
-          </Text>
-          <Text style={{ color: FLX.gold, fontSize: 11, marginTop: 6 }}>Én betaling nu</Text>
-          {savings > 0 && (
-            <View style={{
-              marginTop: 10, alignSelf: 'flex-start',
-              backgroundColor: FLX.gold, borderRadius: 6,
-              paddingHorizontal: 8, paddingVertical: 3,
-            }}>
-              <Text style={{ color: FLX.green, fontSize: 10, fontWeight: 'bold' }}>
-                SPAR {formatPrice(savings)} KR.
-              </Text>
-            </View>
-          )}
-        </>
-      )}
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: 'bold' }}>{name}</Text>
+        <Text style={{ color: FLX.mistDim, fontSize: 12, marginTop: 2 }}>{detail}</Text>
+        {note && <Text style={{ color: FLX.gold, fontSize: 11, marginTop: 6 }}>{note}</Text>}
+      </View>
+      {price !== '' && <Text style={{ color: '#fff', fontSize: 20, fontWeight: 'bold' }}>
+        {price}
+        <Text style={{ color: FLX.mistDim, fontSize: 12, fontWeight: 'normal' }}> {unit}</Text>
+      </Text>}
     </View>
   )
 }
 
 export default function OnboardingScreen() {
   const { player, signOut } = useAuth()
-  const [seasonData, setSeasonData] = useState<SeasonResponse | null>(null)
-  const passes = seasonData?.seasonPasses ?? []
-  const seasonEndMonth = seasonData?.season?.playEndsAt
-    ? new Date(seasonData.season.playEndsAt).getMonth()
-    : 9 // fallback: October
+  const [cardsData, setCardsData] = useState<CardsResponse | null>(null)
+  const packs = cardsData?.packs ?? []
+  const unlimited = cardsData?.cards.find(card => card.name === 'FLX-Unlimited') ?? cardsData?.cards[0] ?? null
+  // FLX-Unlimited is sold directly until 31 March; in the season only by upgrading a round card
+  const unlimitedOnSale = !!unlimited && unlimited.purchasableMonths.includes(new Date().getMonth())
+  // The middle round card, as on teeflx.com
+  const recommendedId = packs.length === 3 ? packs[1].id : null
 
   const firstName = player?.name?.split(' ')[0] ?? 'Golfer'
 
   useEffect(() => {
     const unionId = player?.unionId
     const query = unionId ? `?unionId=${encodeURIComponent(unionId)}` : ''
-    api.get<SeasonResponse>(`/v2/seasons/current${query}`)
-      .then(data => setSeasonData(data))
+    api.get<{ seasonYear: number }>(`/v2/seasons/current${query}`)
+      .then(({ seasonYear }) => api.get<CardsResponse>(`/v2/seasons/${seasonYear}/cards`))
+      .then(data => setCardsData(data))
       .catch(() => {})
   }, [player?.unionId])
 
@@ -195,7 +151,7 @@ export default function OnboardingScreen() {
               Intet aktivt sæsonkort
             </Text>
             <Text style={{ color: FLX.mistDim, fontSize: 13, lineHeight: 18 }}>
-              Du skal købe et sæsonkort for at spille i samarbejdsklubberne.
+              Køb et rundekort eller FLX-Unlimited for at spille i samarbejdsklubberne.
             </Text>
           </View>
         </View>
@@ -221,14 +177,41 @@ export default function OnboardingScreen() {
         </View>
 
         {/* Plans */}
-        {passes.length > 0 && (
+        {packs.length > 0 && (
           <>
-            <Text style={{ color: FLX.mistDim, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 14 }}>
-              Tilgængelige sæsonkort
+            <Text style={{ color: FLX.mistDim, fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 }}>
+              Kortene
             </Text>
-            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 28 }}>
-              {passes.map(pass => (
-                <PlanCard key={pass.id} pass={pass} allPasses={passes} seasonEndMonth={seasonEndMonth} />
+            <Text style={{ color: FLX.mistDim, fontSize: 13, lineHeight: 18, marginBottom: 14 }}>
+              Rundekortene betales én gang, uden binding. Mangler du runder, køber du flere på samme kort.
+            </Text>
+            <View style={{ gap: 10, marginBottom: 28 }}>
+              {packs.map(pack => (
+                <CardRow
+                  key={pack.id}
+                  name={pack.name}
+                  detail={`${pack.roundsIncluded} runder inkluderet`}
+                  price={formatPrice(pack.price)}
+                  unit="kr."
+                  note={pack.id === recommendedId ? 'Anbefalet' : undefined}
+                  highlight={pack.id === recommendedId}
+                />
+              ))}
+              {unlimited && (unlimitedOnSale ? (
+                <CardRow
+                  name={unlimited.name}
+                  detail={`Ubegrænsede runder · ${unlimited.payments} betalinger${unlimited.upFrontPrice ? ` eller ${formatPrice(unlimited.upFrontPrice)} kr. på én gang` : ''}`}
+                  price={formatPrice(unlimited.monthly)}
+                  unit="kr./md"
+                />
+              ) : (
+                <CardRow
+                  name={unlimited.name}
+                  detail="Ubegrænsede runder"
+                  price=""
+                  unit=""
+                  note="Køb et rundekort, og opgrader, når du vil. Det, du har betalt, trækkes fra."
+                />
               ))}
             </View>
           </>
@@ -240,7 +223,7 @@ export default function OnboardingScreen() {
           className="bg-flx-gold rounded-full py-4 flex-row items-center justify-center gap-2 mb-3 active:opacity-75"
         >
           <Text className="text-flx-green font-bold text-base">
-            Køb sæsonkort på teeflx.com
+            Køb dit kort på teeflx.com
           </Text>
           <Ionicons name="open-outline" size={20} color={FLX.green} />
         </Pressable>

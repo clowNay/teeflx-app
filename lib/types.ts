@@ -35,6 +35,8 @@ export interface SeasonPass {
   title: string | null
   // Rounds for a full season (null = unlimited)
   roundsIncluded: number | null
+  // A round card (FLX-3/5/10): paid once, more rounds go onto it, can be upgraded to FLX-Unlimited
+  roundPack?: boolean | null
   season: Season | null
 }
 
@@ -59,6 +61,8 @@ export interface RoundLedger {
   exhausted: boolean
   unlimited: boolean
   extraRoundPrice: { value: string; currency: string } | null
+  // What more rounds can be bought with now: one round, and on a round card the packs
+  roundOptions?: { seasonPassId: string | null; name: string; rounds: number; price: { value: string; currency: string } }[]
 }
 
 export interface Achievement {

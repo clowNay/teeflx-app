@@ -64,6 +64,11 @@ export default function HomeScreen() {
   const canChange = !!pass && !unlimited && (pass.status === 'ACTIVE' || pass.status === 'UPCOMING')
   const needsRounds = !!passLedger && (passLedger.exhausted || passLedger.overBooked > 0)
   const extraRoundText = passLedger?.extraRoundPrice ? `${Math.round(parseFloat(passLedger.extraRoundPrice.value))} kr.` : null
+  // A round card (FLX-3/5/10) tops up with packs or single rounds, and upgrades to FLX-Unlimited
+  const roundCard = !!pass?.seasonPass.roundPack
+  const canBuyRounds = roundCard ? (passLedger?.roundOptions?.length ?? 0) > 0 : !!extraRoundText
+  const buyRoundsLabel = roundCard ? 'Køb flere runder' : `Ekstra runde · ${extraRoundText}`
+  const changeLabel = roundCard ? 'Opgrader til Unlimited' : notStarted ? 'Skift kort' : 'Opgrader kort'
   const firstName = player?.name?.split(' ')[0] ?? 'Golfer'
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'God morgen' : hour < 18 ? 'Goddag' : 'God aften'
@@ -162,17 +167,19 @@ export default function HomeScreen() {
                 )}
                 {passLedger.exhausted && passLedger.overBooked === 0 && (
                   <Text style={{ color: FLX.warning, fontSize: 12, marginTop: 8 }}>
-                    Dine runder er brugt. Næste runde koster almindelig greenfee, medmindre du køber en ekstra runde eller opgraderer.
+                    {roundCard
+                      ? 'Dine runder er brugt. Næste runde koster almindelig greenfee, medmindre du køber flere runder eller opgraderer til FLX-Unlimited.'
+                      : 'Dine runder er brugt. Næste runde koster almindelig greenfee, medmindre du køber en ekstra runde eller opgraderer.'}
                   </Text>
                 )}
-                {(extraRoundText || canChange) && (
+                {(canBuyRounds || canChange) && (
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
-                    {extraRoundText && (
+                    {canBuyRounds && (
                       <Pressable
                         onPress={() => openGolferWeb('/account?vis=ekstra-runde')}
                         style={{ flex: 1, backgroundColor: needsRounds ? FLX.gold : 'transparent', borderWidth: 1, borderColor: FLX.gold, borderRadius: 999, paddingVertical: 11, alignItems: 'center' }}
                       >
-                        <Text style={{ color: needsRounds ? FLX.green : FLX.gold, fontWeight: 'bold', fontSize: 13 }}>Ekstra runde · {extraRoundText}</Text>
+                        <Text style={{ color: needsRounds ? FLX.green : FLX.gold, fontWeight: 'bold', fontSize: 13 }}>{buyRoundsLabel}</Text>
                       </Pressable>
                     )}
                     {canChange && (
@@ -180,7 +187,7 @@ export default function HomeScreen() {
                         onPress={() => openGolferWeb('/account?vis=opgrader')}
                         style={{ flex: 1, borderWidth: 1, borderColor: FLX.gold, borderRadius: 999, paddingVertical: 11, alignItems: 'center' }}
                       >
-                        <Text style={{ color: FLX.gold, fontWeight: 'bold', fontSize: 13 }}>{notStarted ? 'Skift kort' : 'Opgrader kort'}</Text>
+                        <Text style={{ color: FLX.gold, fontWeight: 'bold', fontSize: 13 }}>{changeLabel}</Text>
                       </Pressable>
                     )}
                   </View>
