@@ -59,6 +59,7 @@ export default function AccountScreen() {
   const [referral, setReferral] = useState<ReferralStats | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [deletion, setDeletion] = useState<'idle' | 'sending' | 'requested'>('idle')
 
   async function load() {
     if (!player?.id) return
@@ -104,6 +105,30 @@ export default function AccountScreen() {
       { text: 'Annuller', style: 'cancel' },
       { text: 'Log ud', style: 'destructive', onPress: signOut },
     ])
+  }
+
+  async function requestDeletion() {
+    if (!player?.lifetimeId) return
+    setDeletion('sending')
+    try {
+      await api.post(`/v2/players/account/${player.lifetimeId}/deletion-request`, {})
+      setDeletion('requested')
+      Alert.alert('Vi har modtaget din anmodning', 'Du hører fra os på e-mail senest om en måned.')
+    } catch {
+      setDeletion('idle')
+      Alert.alert('Det lykkedes ikke', 'Vi kunne ikke sende din anmodning. Prøv igen.')
+    }
+  }
+
+  function handleDeleteAccount() {
+    Alert.alert(
+      'Slet konto',
+      'Vi sletter din konto og dine oplysninger. Har du et sæsonkort, kontakter vi dig først. Oplysninger om betalinger gemmer vi i 5 år, fordi loven kræver det.',
+      [
+        { text: 'Annuller', style: 'cancel' },
+        { text: 'Send anmodning', style: 'destructive', onPress: requestDeletion },
+      ],
+    )
   }
 
   const walletAmount = player?.walletBalance ? parseFloat(player.walletBalance.value) : 0
@@ -238,6 +263,15 @@ export default function AccountScreen() {
             <Ionicons name="log-out-outline" size={22} color="#ef4444" />
             <Text style={{ color: '#ef4444', fontSize: 16, fontWeight: '600' }}>Log ud</Text>
           </View>
+        </Pressable>
+        <Pressable
+          onPress={handleDeleteAccount}
+          disabled={deletion !== 'idle'}
+          style={{ alignItems: 'center', paddingVertical: 18 }}
+        >
+          <Text style={{ color: FLX.mistDim, fontSize: 13 }}>
+            {deletion === 'requested' ? 'Anmodning om sletning er sendt' : deletion === 'sending' ? 'Sender…' : 'Slet konto'}
+          </Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>
