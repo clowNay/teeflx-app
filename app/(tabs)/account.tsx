@@ -1,14 +1,28 @@
 import { useEffect, useState } from 'react'
 import { View, ScrollView, Pressable, RefreshControl, Share, Alert } from 'react-native'
 import { Text } from '@/components/Text'
+import { WalletUse } from '@/components/WalletUse'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import * as Clipboard from 'expo-clipboard'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
-import type { WalletTransaction, ReferralStats } from '@/lib/types'
+import type { WalletTransaction, WalletSplit, ReferralMade, ReferralStats } from '@/lib/types'
 import { FLX } from '@/lib/theme'
+
+/** Friends invited and paid, and the credit earned for them (not the welcome bonus for being invited). */
+function referralStats(code: string, made: ReferralMade[], transactions: WalletTransaction[]): ReferralStats {
+  const ids = new Set(made.map(r => r.id))
+  return {
+    code,
+    invitedCount: made.length,
+    paidCount: made.filter(r => r.status === 'CONFIRMED').length,
+    totalEarned: transactions
+      .filter(tx => tx.type === 'REFERRAL_REWARD' && !!tx.referralId && ids.has(tx.referralId))
+      .reduce((sum, tx) => sum + parseFloat(tx.amount.value), 0),
+  }
+}
 
 function SectionHeader({ title }: { title: string }) {
   return (
@@ -19,7 +33,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 function TransactionRow({ tx }: { tx: WalletTransaction }) {
-  const amount = parseFloat(tx.amount)
+  const amount = parseFloat(tx.amount.value)
   const isCredit = amount > 0
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: FLX.line }}>
@@ -30,7 +44,7 @@ function TransactionRow({ tx }: { tx: WalletTransaction }) {
         </Text>
       </View>
       <Text style={{ color: isCredit ? FLX.gold : '#ef4444', fontWeight: 'bold', fontSize: 15 }}>
-        {isCredit ? '+' : ''}{amount.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {tx.currency}
+        {isCredit ? '+' : ''}{amount.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {tx.amount.currency}
       </Text>
     </View>
   )
@@ -41,6 +55,7 @@ export default function AccountScreen() {
   const router = useRouter()
 
   const [transactions, setTransactions] = useState<WalletTransaction[]>([])
+  const [wallet, setWallet] = useState<WalletSplit | null>(null)
   const [referral, setReferral] = useState<ReferralStats | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [copied, setCopied] = useState(false)
@@ -48,12 +63,15 @@ export default function AccountScreen() {
   async function load() {
     if (!player?.id) return
     try {
-      const [txData, refData] = await Promise.all([
-        api.get<{ transactions: WalletTransaction[] }>(`/v2/players/${player.id}/wallet/transactions`),
-        api.get<ReferralStats>(`/v2/referrals/player/${player.id}`),
-      ])
-      setTransactions(txData.transactions ?? [])
-      setReferral(refData)
+      const data = await api.get<{
+        transactions: WalletTransaction[]
+        wallet?: WalletSplit
+        referralCode: string
+        referralsMade: ReferralMade[]
+      }>(`/v2/achievements/players/${player.id}`)
+      setTransactions(data.transactions ?? [])
+      setWallet(data.wallet ?? null)
+      setReferral(referralStats(data.referralCode, data.referralsMade ?? [], data.transactions ?? []))
     } catch {}
   }
 
@@ -119,12 +137,13 @@ export default function AccountScreen() {
         <SectionHeader title="Wallet" />
         <View style={{ backgroundColor: FLX.card, borderRadius: 16, padding: 18 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <View>
-              <Text style={{ color: FLX.mistDim, fontSize: 12 }}>Balance</Text>
+            <View style={{ flex: 1, marginRight: 12 }}>
+              <Text style={{ color: FLX.mistDim, fontSize: 12 }}>Saldo</Text>
               <Text style={{ color: '#fff', fontSize: 28, fontWeight: 'bold' }}>
                 {walletAmount.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 <Text style={{ color: FLX.mistDim, fontSize: 16 }}> DKK</Text>
               </Text>
+              <WalletUse wallet={wallet} />
             </View>
             <Ionicons name="wallet" size={32} color={FLX.gold} />
           </View>

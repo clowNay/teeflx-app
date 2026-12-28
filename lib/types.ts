@@ -76,10 +76,21 @@ export interface Achievement {
 export interface WalletTransaction {
   id: string
   type: string
-  amount: string
-  currency: string
+  amount: { value: string; currency: string }
   description: string | null
+  // The referral a reward was for
+  referralId?: string | null
   createdAt: string
+}
+
+// The wallet split for the season on sale (GET /v2/achievements/players/:id)
+export interface WalletSplit {
+  seasonYear: number
+  // Can be used on a card for seasonYear
+  spendable: { value: string; currency: string }
+  // Earned too late for it; can be used on cards from lockedUntilSeason
+  locked: { value: string; currency: string }
+  lockedUntilSeason: number
 }
 
 export interface ReferralStats {
@@ -87,13 +98,10 @@ export interface ReferralStats {
   invitedCount: number
   paidCount: number
   totalEarned: number
-  referrals: ReferralEntry[]
 }
 
-export interface ReferralEntry {
+// A friend this golfer invited: CONFIRMED once the friend has paid
+export interface ReferralMade {
   id: string
-  refereeName: string | null
-  status: string
-  creditAmount: number | null
-  createdAt: string
+  status: 'PENDING' | 'CONFIRMED' | 'CAPPED'
 }

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { View, ScrollView, Pressable, RefreshControl } from 'react-native'
 import { Text } from '@/components/Text'
+import { WalletUse } from '@/components/WalletUse'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
-import type { Achievement, RoundLedger } from '@/lib/types'
+import type { Achievement, RoundLedger, WalletSplit } from '@/lib/types'
 import { currentPass, cardName, statusLabel, formatDay, formatRounds } from '@/lib/cards'
 import { FLX } from '@/lib/theme'
 import { openGolferWeb } from '@/lib/web'
@@ -24,14 +25,16 @@ export default function HomeScreen() {
   const router = useRouter()
 
   const [achievements, setAchievements] = useState<Achievement[]>([])
+  const [wallet, setWallet] = useState<WalletSplit | null>(null)
   const [ledger, setLedger] = useState<RoundLedger | null>(null)
   const [refreshing, setRefreshing] = useState(false)
 
   async function loadAchievements() {
     if (!player?.id) return
     try {
-      const data = await api.get<{ achievements: Achievement[] }>(`/v2/achievements/players/${player.id}`)
+      const data = await api.get<{ achievements: Achievement[]; wallet?: WalletSplit }>(`/v2/achievements/players/${player.id}`)
       setAchievements(data.achievements ?? [])
+      setWallet(data.wallet ?? null)
     } catch {}
   }
 
@@ -222,9 +225,7 @@ export default function HomeScreen() {
             {walletAmount.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             <Text style={{ color: FLX.mistDim, fontSize: 18 }}> DKK</Text>
           </Text>
-          <Text style={{ color: FLX.mistDim, fontSize: 12, marginTop: 4 }}>
-            Bruges som rabat ved næste sæsonkort
-          </Text>
+          <WalletUse wallet={wallet} />
         </View>
 
         {/* Achievement strip */}
