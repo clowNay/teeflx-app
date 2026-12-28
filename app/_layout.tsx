@@ -11,14 +11,9 @@ import { BarlowCondensed_800ExtraBold } from '@expo-google-fonts/barlow-condense
 SplashScreen.preventAutoHideAsync()
 
 function AuthGate() {
-  const { isLoading, isAuthenticated, player } = useAuth()
+  const { isLoading, isAuthenticated } = useAuth()
   const segments = useSegments()
   const router = useRouter()
-
-  // Player has a usable pass if they have at least one ACTIVE or UPCOMING pass
-  const hasPass = player?.playerSeasonPasses?.some(
-    p => p.status === 'ACTIVE' || p.status === 'UPCOMING'
-  ) ?? false
 
   useEffect(() => {
     if (isLoading) return
@@ -27,25 +22,20 @@ function AuthGate() {
     const inAuthGroup = segments[0] === '(tabs)'
     const inOAuth = segments[0] === 'oauth'
     const inScan = segments[0] === 'scan'
-    const inOnboarding = segments[0] === 'onboarding'
 
     if (!isAuthenticated) {
       // Not logged in — send to login unless already on a public route
-      if (inAuthGroup || inOnboarding) router.replace('/login')
-    } else if (!hasPass) {
-      // Logged in but no pass — send to onboarding, block tabs
-      if (!inOnboarding) router.replace('/onboarding')
+      if (inAuthGroup) router.replace('/login')
     } else {
-      // Fully active player — send to tabs
+      // Logged in — send to tabs, with or without a card (Home sells one to golfers without)
       if (!inAuthGroup && !inOAuth && !inScan) router.replace('/(tabs)/')
     }
-  }, [isLoading, isAuthenticated, hasPass, segments])
+  }, [isLoading, isAuthenticated, segments])
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: FLX.green } }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="login" />
-      <Stack.Screen name="onboarding" />
       <Stack.Screen name="oauth/callback" />
       <Stack.Screen name="scan" />
     </Stack>

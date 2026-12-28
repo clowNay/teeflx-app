@@ -20,6 +20,11 @@ export function currentPass(passes: PlayerSeasonPass[] | null | undefined, now =
     .sort((a, b) => starts(a) - starts(b))[0] ?? null
 }
 
+/** Whether the golfer has a card to play on, now or next season. Without one, Home shows the cards on sale. */
+export function hasCard(passes: PlayerSeasonPass[] | null | undefined): boolean {
+  return (passes ?? []).some(p => p.status === 'ACTIVE' || p.status === 'UPCOMING')
+}
+
 /** The card's name: FLX-3, FLX-5, FLX-10, FLX-Unlimited or "Sæsonkort 2026" */
 export function cardName(pass: PlayerSeasonPass): string {
   return pass.seasonPass.title ?? pass.seasonPass.name

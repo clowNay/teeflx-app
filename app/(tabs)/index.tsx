@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { View, ScrollView, Pressable, RefreshControl } from 'react-native'
 import { Text } from '@/components/Text'
+import { BuyCard } from '@/components/BuyCard'
 import { WalletUse } from '@/components/WalletUse'
 import { useRouter } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -8,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
 import type { Achievement, RoundLedger, WalletSplit } from '@/lib/types'
-import { currentPass, cardName, statusLabel, formatDay, formatRounds } from '@/lib/cards'
+import { currentPass, hasCard, cardName, statusLabel, formatDay, formatRounds } from '@/lib/cards'
 import { FLX } from '@/lib/theme'
 import { openGolferWeb } from '@/lib/web'
 
@@ -21,6 +22,11 @@ const ACHIEVEMENT_LABELS: Record<string, string> = {
 }
 
 export default function HomeScreen() {
+  const { player } = useAuth()
+  return hasCard(player?.playerSeasonPasses) ? <CardHome /> : <BuyCard />
+}
+
+function CardHome() {
   const { player, refresh: refreshAuth } = useAuth()
   const router = useRouter()
 

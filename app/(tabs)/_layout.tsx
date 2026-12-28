@@ -1,6 +1,8 @@
 import { Tabs } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useAuth } from '@/context/AuthContext'
+import { hasCard } from '@/lib/cards'
 import { FLX } from '@/lib/theme'
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name']
@@ -17,6 +19,7 @@ function TabIcon({ name, focused }: { name: IoniconsName; focused: boolean }) {
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets()
+  const { player } = useAuth()
   return (
     <Tabs
       screenOptions={{
@@ -50,6 +53,8 @@ export default function TabLayout() {
         name="card"
         options={{
           title: 'Kort',
+          // Nothing to scan without a card
+          href: hasCard(player?.playerSeasonPasses) ? undefined : null,
           tabBarIcon: ({ focused }) => <TabIcon name="card" focused={focused} />,
         }}
       />

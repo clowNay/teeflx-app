@@ -3,7 +3,7 @@ import { api } from '@/lib/api'
 import { openGolferWeb } from '@/lib/web'
 import { Ionicons } from '@expo/vector-icons'
 import { useEffect, useState } from 'react'
-import { Alert, Image, Pressable, ScrollView, View } from 'react-native'
+import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { Text } from '@/components/Text'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { FLX } from '@/lib/theme'
@@ -75,8 +75,10 @@ function CardRow({ name, detail, price, unit, note, highlight }: {
   )
 }
 
-export default function OnboardingScreen() {
-  const { player, signOut } = useAuth()
+/** Home for a golfer without a card: what they get, and the cards on sale. */
+export function BuyCard() {
+  const { player, refresh } = useAuth()
+  const [refreshing, setRefreshing] = useState(false)
   const [cardsData, setCardsData] = useState<CardsResponse | null>(null)
   const packs = cardsData?.packs ?? []
   const unlimited = cardsData?.cards.find(card => card.name === 'FLX-Unlimited') ?? cardsData?.cards[0] ?? null
@@ -99,13 +101,14 @@ export default function OnboardingScreen() {
   // Checkout on golfer web, logged in through the handoff (lib/web.ts)
   async function handleSignup() {
     await openGolferWeb('/checkout')
+    // Back from the checkout: a card bought there shows at once
+    await refresh()
   }
 
-  function handleSignOut() {
-    Alert.alert('Log ud', 'Er du sikker på, at du vil logge ud?', [
-      { text: 'Annuller', style: 'cancel' },
-      { text: 'Log ud', style: 'destructive', onPress: signOut },
-    ])
+  async function onRefresh() {
+    setRefreshing(true)
+    await refresh()
+    setRefreshing(false)
   }
 
   return (
@@ -113,6 +116,7 @@ export default function OnboardingScreen() {
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 32, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={FLX.gold} />}
       >
         {/* Header */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 28 }}>
@@ -228,17 +232,9 @@ export default function OnboardingScreen() {
           <Ionicons name="open-outline" size={20} color={FLX.green} />
         </Pressable>
 
-        <Text className="text-flx-mist-dim text-xs text-center mb-6">
-          Genstart appen efter køb for at aktivere dit kort.
+        <Text className="text-flx-mist-dim text-xs text-center">
+          Har du lige købt? Træk ned for at hente dit kort.
         </Text>
-
-        <Pressable
-          onPress={handleSignOut}
-          className='flex-row items-center justify-center'
-          style={({ pressed }) => ({ alignItems: 'center', opacity: pressed ? 0.6 : 1 })}
-        >
-          <Text style={{ color: FLX.line, fontSize: 13 }}>Log ud</Text>
-        </Pressable>
       </ScrollView>
     </SafeAreaView>
   )
