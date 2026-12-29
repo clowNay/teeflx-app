@@ -23,6 +23,8 @@ interface UnlimitedCard {
   payments: number
   upFrontPrice: number | null
   purchasableMonths: number[]
+  // FLX-PLUS: most rounds at one samarbejdsklub
+  clubRoundLimit?: number | null
 }
 
 interface CardsResponse {
@@ -81,8 +83,9 @@ export function BuyCard() {
   const [refreshing, setRefreshing] = useState(false)
   const [cardsData, setCardsData] = useState<CardsResponse | null>(null)
   const packs = cardsData?.packs ?? []
-  const unlimited = cardsData?.cards.find(card => card.name === 'FLX-Unlimited') ?? cardsData?.cards[0] ?? null
-  // FLX-Unlimited is sold directly until 31 March; in the season only by upgrading a round card
+  const unlimited = cardsData?.cards.find(card => card.name === 'FLX-PLUS') ?? cardsData?.cards[0] ?? null
+  const unlimitedRounds = unlimited?.clubRoundLimit ? `Ubegrænset runder, maks. ${unlimited.clubRoundLimit} pr. klub` : 'Ubegrænset runder'
+  // FLX-PLUS is sold directly until 31 March; in the season only by upgrading a round card
   const unlimitedOnSale = !!unlimited && unlimited.purchasableMonths.includes(new Date().getMonth())
   // The middle round card, as on teeflx.com
   const recommendedId = packs.length === 3 ? packs[1].id : null
@@ -155,7 +158,7 @@ export function BuyCard() {
               Intet aktivt sæsonkort
             </Text>
             <Text style={{ color: FLX.mistDim, fontSize: 13, lineHeight: 18 }}>
-              Køb et rundekort eller FLX-Unlimited for at spille i samarbejdsklubberne.
+              Køb et rundekort eller {unlimited?.name ?? 'FLX-PLUS'} for at spille i samarbejdsklubberne.
             </Text>
           </View>
         </View>
@@ -204,14 +207,14 @@ export function BuyCard() {
               {unlimited && (unlimitedOnSale ? (
                 <CardRow
                   name={unlimited.name}
-                  detail={`Ubegrænsede runder · ${unlimited.payments} betalinger${unlimited.upFrontPrice ? ` eller ${formatPrice(unlimited.upFrontPrice)} kr. på én gang` : ''}`}
+                  detail={`${unlimitedRounds} · ${unlimited.payments} betalinger${unlimited.upFrontPrice ? ` eller ${formatPrice(unlimited.upFrontPrice)} kr. på én gang` : ''}`}
                   price={formatPrice(unlimited.monthly)}
                   unit="kr./md"
                 />
               ) : (
                 <CardRow
                   name={unlimited.name}
-                  detail="Ubegrænsede runder"
+                  detail={unlimitedRounds}
                   price=""
                   unit=""
                   note="Køb et rundekort, og opgrader, når du vil. Det, du har betalt, trækkes fra."

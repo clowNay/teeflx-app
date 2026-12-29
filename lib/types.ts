@@ -35,7 +35,7 @@ export interface SeasonPass {
   title: string | null
   // Rounds for a full season (null = unlimited)
   roundsIncluded: number | null
-  // A round card (FLX-3/5/10): paid once, more rounds go onto it, can be upgraded to FLX-Unlimited
+  // A round card (FLX-3/5/10): paid once, more rounds go onto it, can be upgraded to FLX-PLUS
   roundPack?: boolean | null
   season: Season | null
 }
@@ -60,6 +60,9 @@ export interface RoundLedger {
   overBooked: number
   exhausted: boolean
   unlimited: boolean
+  // FLX-PLUS: most rounds at one samarbejdsklub (null = no limit), and the rounds booked and played at each
+  clubRoundLimit?: number | null
+  clubRounds?: { club: string; booked: number }[]
   extraRoundPrice: { value: string; currency: string } | null
   // What more rounds can be bought with now: one round, and on a round card the packs
   roundOptions?: { seasonPassId: string | null; name: string; rounds: number; price: { value: string; currency: string } }[]

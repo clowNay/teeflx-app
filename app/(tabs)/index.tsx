@@ -73,11 +73,11 @@ function CardHome() {
   const canChange = !!pass && !unlimited && (pass.status === 'ACTIVE' || pass.status === 'UPCOMING')
   const needsRounds = !!passLedger && (passLedger.exhausted || passLedger.overBooked > 0)
   const extraRoundText = passLedger?.extraRoundPrice ? `${Math.round(parseFloat(passLedger.extraRoundPrice.value))} kr.` : null
-  // A round card (FLX-3/5/10) tops up with packs or single rounds, and upgrades to FLX-Unlimited
+  // A round card (FLX-3/5/10) tops up with packs or single rounds, and upgrades to FLX-PLUS
   const roundCard = !!pass?.seasonPass.roundPack
   const canBuyRounds = roundCard ? (passLedger?.roundOptions?.length ?? 0) > 0 : !!extraRoundText
   const buyRoundsLabel = roundCard ? 'Køb flere runder' : `Ekstra runde · ${extraRoundText}`
-  const changeLabel = roundCard ? 'Opgrader til Unlimited' : notStarted ? 'Skift kort' : 'Opgrader kort'
+  const changeLabel = roundCard ? 'Opgrader til PLUS' : notStarted ? 'Skift kort' : 'Opgrader kort'
   const firstName = player?.name?.split(' ')[0] ?? 'Golfer'
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'God morgen' : hour < 18 ? 'Goddag' : 'God aften'
@@ -148,10 +148,22 @@ function CardHome() {
             </View>
             {unlimited ? (
               <>
-                <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>Ubegrænset spil</Text>
+                <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold' }}>Ubegrænset runder</Text>
                 <Text style={{ color: FLX.mistDim, fontSize: 12, marginTop: 4 }}>
                   {notStarted ? `Fra ${formatDay(pass.seasonPass.season?.playStartsAt)}` : 'Book i GolfBox på alle vores samarbejdsklubber'}
                 </Text>
+                {/* FLX-PLUS: how close the golfer is to the limit at each club */}
+                {!!passLedger?.clubRoundLimit && (
+                  <View style={{ marginTop: 12, gap: 6 }}>
+                    <Text style={{ color: FLX.mist, fontSize: 13, fontWeight: '600' }}>Maks. {passLedger.clubRoundLimit} runder pr. klub</Text>
+                    {passLedger.clubRounds?.map(row => (
+                      <View key={row.club} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                        <Text numberOfLines={1} style={{ color: FLX.mistDim, fontSize: 12, flexShrink: 1 }}>{row.club}</Text>
+                        <Text style={{ color: row.booked >= passLedger.clubRoundLimit! ? FLX.warning : FLX.mist, fontSize: 12, fontWeight: '600' }}>{row.booked} af {passLedger.clubRoundLimit}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
               </>
             ) : passLedger && passLedger.allowance !== null ? (
               <>
@@ -177,7 +189,7 @@ function CardHome() {
                 {passLedger.exhausted && passLedger.overBooked === 0 && (
                   <Text style={{ color: FLX.warning, fontSize: 12, marginTop: 8 }}>
                     {roundCard
-                      ? 'Dine runder er brugt. Næste runde koster almindelig greenfee, medmindre du køber flere runder eller opgraderer til FLX-Unlimited.'
+                      ? 'Dine runder er brugt. Næste runde koster almindelig greenfee, medmindre du køber flere runder eller opgraderer til FLX-PLUS.'
                       : 'Dine runder er brugt. Næste runde koster almindelig greenfee, medmindre du køber en ekstra runde eller opgraderer.'}
                   </Text>
                 )}
