@@ -41,7 +41,7 @@ const PERKS = [
   { icon: 'golf-outline' as const,          label: 'Spil på alle samarbejdsklubber' },
   { icon: 'qr-code-outline' as const,       label: 'Digitalt medlemskort med QR-kode' },
   { icon: 'wallet-outline' as const,        label: 'Tjen wallet-kredit via præstationer' },
-  { icon: 'people-outline' as const,        label: 'Henvis venner og tjen 250 kr. pr. ven' },
+  { icon: 'people-outline' as const,        label: 'Henvis venner og tjen 100 kr. pr. ven' },
 ]
 // ─────────────────────────────────────────────────────────────────────────────
 

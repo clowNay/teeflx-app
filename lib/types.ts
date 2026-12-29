@@ -73,7 +73,11 @@ export interface Achievement {
   unlockedAt: string | null
   progress: number
   goal: number
-  walletCreditAmount: number | null
+  walletCreditAmount?: number | null
+  /** What it gave, or gives when reached, in kroner */
+  rewardValue?: string
+  /** "+100 kr." or "5 % af kortets pris" */
+  rewardText?: string
 }
 
 export interface WalletTransaction {

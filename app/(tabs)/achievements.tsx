@@ -8,12 +8,12 @@ import { api } from '@/lib/api'
 import type { Achievement } from '@/lib/types'
 import { FLX } from '@/lib/theme'
 
-const ACHIEVEMENT_META: Record<string, { label: string; description: string; icon: string; reward: number }> = {
-  CLUB_EXPLORER:      { label: 'Club Explorer',      description: 'Spil på 5 samarbejdsklubber',             icon: '🗺️', reward: 250 },
-  SOCIAL_GOLFER:      { label: 'Social Golfer',       description: 'Henvis 3 venner der køber sæsonkort',       icon: '👥', reward: 750 },
-  EARLY_BIRD:         { label: 'Early Bird',           description: 'Køb sæsonkort inden 1. marts',              icon: '🌅', reward: 200 },
-  GLOBETROTTER:       { label: 'Globetrotter',         description: 'Spil 10 runder på 10 forskellige baner',   icon: '✈️', reward: 200 },
-  REFERRED_BY_FRIEND: { label: 'Referred by Friend',  description: 'Bliv henvist af en ven',                    icon: '🤝', reward: 250 },
+const ACHIEVEMENT_META: Record<string, { label: string; description: string; icon: string; reward: string }> = {
+  CLUB_EXPLORER:      { label: 'Club Explorer',      description: 'Spil på 5 samarbejdsklubber',             icon: '🗺️', reward: '+250 kr.' },
+  SOCIAL_GOLFER:      { label: 'Social Golfer',       description: 'Henvis 3 venner der køber sæsonkort',       icon: '👥', reward: '+300 kr.' },
+  EARLY_BIRD:         { label: 'Early Bird',           description: 'Køb sæsonkort inden 1. marts',              icon: '🌅', reward: '5 % af kortets pris' },
+  GLOBETROTTER:       { label: 'Globetrotter',         description: 'Spil 10 runder på 10 forskellige baner',   icon: '✈️', reward: '+200 kr.' },
+  REFERRED_BY_FRIEND: { label: 'Referred by Friend',  description: 'Bliv henvist af en ven',                    icon: '🤝', reward: '+100 kr.' },
 }
 
 function AchievementCard({ achievement }: { achievement: Achievement }) {
@@ -53,12 +53,12 @@ function AchievementCard({ achievement }: { achievement: Achievement }) {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Ionicons name="checkmark-circle" size={16} color={FLX.gold} />
                 <Text style={{ color: FLX.gold, fontSize: 12, fontWeight: '600' }}>
-                  +{achievement.walletCreditAmount ?? meta?.reward ?? 0} DKK
+                  {achievement.rewardText ?? meta?.reward}
                 </Text>
               </View>
             ) : (
               <Text style={{ color: FLX.mistDim, fontSize: 12 }}>
-                +{meta?.reward ?? 0} DKK
+                {achievement.rewardText ?? meta?.reward}
               </Text>
             )}
           </View>
@@ -115,7 +115,7 @@ export default function AchievementsScreen() {
 
   const unlocked = achievements.filter(a => a.unlockedAt)
   const inProgress = achievements.filter(a => !a.unlockedAt)
-  const totalEarned = unlocked.reduce((s, a) => s + (a.walletCreditAmount ?? 0), 0)
+  const totalEarned = unlocked.reduce((s, a) => s + parseFloat(a.rewardValue ?? '0'), 0)
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: FLX.green }}>

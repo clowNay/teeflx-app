@@ -96,7 +96,7 @@ export default function AccountScreen() {
     const code = referral?.code ?? player?.referralCode
     if (!code) return
     await Share.share({
-      message: `Brug min TEEFLX referral kode ${code} ved tilmelding og vi får begge 250 kr. i wallet-kredit! 🏌️\nhttps://www.teeflx.com`,
+      message: `Brug min TEEFLX referral kode ${code} ved tilmelding og vi får begge 100 kr. i wallet-kredit! 🏌️\nhttps://www.teeflx.com`,
     })
   }
 
@@ -249,7 +249,7 @@ export default function AccountScreen() {
             </Pressable>
           </View>
           <Text style={{ color: FLX.mistDim, fontSize: 12, marginTop: 10 }}>
-            Du og din ven får begge 250 kr. i wallet-kredit når de køber sæsonkort
+            Du og din ven får begge 100 kr. i wallet-kredit når de køber sæsonkort
           </Text>
         </View>
 

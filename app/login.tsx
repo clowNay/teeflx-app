@@ -41,7 +41,7 @@ export default function LoginScreen() {
           { icon: '🎫', label: 'Digitalt sæsonkort med QR-kode' },
           { icon: '🏌️', label: 'Spil i alle samarbejdsklubber' },
           { icon: '🏆', label: 'Tjen wallet-kredit via præstationer' },
-          { icon: '👥', label: 'Henvis venner og tjen 250 kr. per ven' },
+          { icon: '👥', label: 'Henvis venner og tjen 100 kr. per ven' },
         ].map((f) => (
           <View key={f.icon} className="flex-row items-center gap-3">
             <Text className="text-2xl">{f.icon}</Text>
