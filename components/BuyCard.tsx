@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { Image, Pressable, RefreshControl, ScrollView, View } from 'react-native'
 import { Text } from '@/components/Text'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { FLX } from '@/lib/theme'
+import { FLX, TAB_EDGES } from '@/lib/theme'
 
 // GET /v2/seasons/:year/cards: the cards on sale, priced as on teeflx.com
 interface RoundCard {
@@ -115,7 +115,7 @@ export function BuyCard() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FLX.green }}>
+    <SafeAreaView edges={TAB_EDGES} style={{ flex: 1, backgroundColor: FLX.green }}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 32, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}

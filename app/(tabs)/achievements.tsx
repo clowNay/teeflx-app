@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
 import type { Achievement } from '@/lib/types'
-import { FLX } from '@/lib/theme'
+import { FLX, TAB_EDGES } from '@/lib/theme'
 
 const ACHIEVEMENT_META: Record<string, { label: string; description: string; icon: string; reward: string }> = {
   CLUB_EXPLORER:      { label: 'Club Explorer',      description: 'Spil på 5 samarbejdsklubber',             icon: '🗺️', reward: '+250 kr.' },
@@ -118,7 +118,7 @@ export default function AchievementsScreen() {
   const totalEarned = unlocked.reduce((s, a) => s + parseFloat(a.rewardValue ?? '0'), 0)
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FLX.green }}>
+    <SafeAreaView edges={TAB_EDGES} style={{ flex: 1, backgroundColor: FLX.green }}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={FLX.gold} />}

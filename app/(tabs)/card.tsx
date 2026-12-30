@@ -6,7 +6,7 @@ import QRCode from 'react-native-qrcode-svg'
 import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/context/AuthContext'
 import { currentPass, cardName, statusLabel } from '@/lib/cards'
-import { FLX } from '@/lib/theme'
+import { FLX, TAB_EDGES } from '@/lib/theme'
 
 export default function CardScreen() {
   const { player } = useAuth()
@@ -27,6 +27,7 @@ export default function CardScreen() {
     <>
       <StatusBar barStyle={bright ? 'dark-content' : 'light-content'} />
       <SafeAreaView
+        edges={TAB_EDGES}
         style={{ flex: 1, backgroundColor: bright ? '#ffffff' : FLX.green }}
       >
         <View style={{ flex: 1, paddingHorizontal: 24, paddingTop: 20, paddingBottom: 32 }}>

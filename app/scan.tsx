@@ -70,10 +70,8 @@ export default function ScanScreen() {
         </Text>
         <Pressable
           onPress={requestPermission}
-          style={({ pressed }) => ({
-            backgroundColor: FLX.gold, paddingHorizontal: 28, paddingVertical: 14,
-            borderRadius: 14, opacity: pressed ? 0.8 : 1,
-          })}
+          className="active:opacity-80"
+          style={{ backgroundColor: FLX.gold, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 14 }}
         >
           <Text style={{ color: FLX.green, fontWeight: 'bold', fontSize: 16 }}>Giv adgang til kamera</Text>
         </Pressable>
@@ -143,10 +141,11 @@ export default function ScanScreen() {
                   </View>
                   <Text style={{ color: '#ef4444', fontSize: 20, fontWeight: 'bold', marginBottom: 6 }}>Ugyldigt kort</Text>
                   <Text style={{ color: FLX.mistDim, fontSize: 14, textAlign: 'center', marginBottom: 24 }}>{error}</Text>
-                  <Pressable onPress={reset} style={({ pressed }) => ({
-                    backgroundColor: FLX.card, borderRadius: 14,
-                    paddingHorizontal: 28, paddingVertical: 14, opacity: pressed ? 0.7 : 1,
-                  })}>
+                  <Pressable
+                    onPress={reset}
+                    className="active:opacity-70"
+                    style={{ backgroundColor: FLX.card, borderRadius: 14, paddingHorizontal: 28, paddingVertical: 14 }}
+                  >
                     <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 15 }}>Scan igen</Text>
                   </Pressable>
                 </View>

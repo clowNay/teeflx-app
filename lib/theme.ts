@@ -14,3 +14,9 @@ export const FLX = {
   mistDim: '#9fb2a4',    // quiet text on green
   warning: '#f59e0b',    // warnings stay amber so they stand out
 } as const
+
+/**
+ * Safe area for the tab screens. The tab bar already keeps clear of the bottom of the phone;
+ * with 'bottom' here too, Android adds the space twice and leaves a gap above the tab bar.
+ */
+export const TAB_EDGES = ['top', 'left', 'right'] as const

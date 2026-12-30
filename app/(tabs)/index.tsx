@@ -10,7 +10,7 @@ import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
 import type { Achievement, RoundLedger, WalletSplit } from '@/lib/types'
 import { currentPass, hasCard, cardName, statusLabel, formatDay, formatRounds } from '@/lib/cards'
-import { FLX } from '@/lib/theme'
+import { FLX, TAB_EDGES } from '@/lib/theme'
 import { openGolferWeb } from '@/lib/web'
 
 const ACHIEVEMENT_LABELS: Record<string, string> = {
@@ -86,7 +86,7 @@ function CardHome() {
   const nextUp = achievements.find(a => !a.unlockedAt)
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FLX.green }}>
+    <SafeAreaView edges={TAB_EDGES} style={{ flex: 1, backgroundColor: FLX.green }}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={FLX.gold} />}

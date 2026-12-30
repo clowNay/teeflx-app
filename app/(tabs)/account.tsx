@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useAuth } from '@/context/AuthContext'
 import { api } from '@/lib/api'
 import type { WalletTransaction, WalletSplit, ReferralMade, ReferralStats } from '@/lib/types'
-import { FLX } from '@/lib/theme'
+import { FLX, TAB_EDGES } from '@/lib/theme'
 
 /** Friends invited and paid, and the credit earned for them (not the welcome bonus for being invited). */
 function referralStats(code: string, made: ReferralMade[], transactions: WalletTransaction[]): ReferralStats {
@@ -136,7 +136,7 @@ export default function AccountScreen() {
   const initial = player?.name?.trim()[0]?.toUpperCase() ?? '?'
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FLX.green }}>
+    <SafeAreaView edges={TAB_EDGES} style={{ flex: 1, backgroundColor: FLX.green }}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={FLX.gold} />}
@@ -221,7 +221,8 @@ export default function AccountScreen() {
             </View>
             <Pressable
               onPress={copyCode}
-              style={({ pressed }) => ({
+              className="active:opacity-70"
+              style={{
                 backgroundColor: copied ? FLX.goldTint : FLX.card,
                 borderRadius: 12,
                 padding: 14,
@@ -229,21 +230,20 @@ export default function AccountScreen() {
                 borderColor: copied ? FLX.goldSoft : FLX.line,
                 alignItems: 'center',
                 justifyContent: 'center',
-                opacity: pressed ? 0.7 : 1,
-              })}
+              }}
             >
               <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={20} color={copied ? FLX.gold : FLX.mistDim} />
             </Pressable>
             <Pressable
               onPress={shareCode}
-              style={({ pressed }) => ({
+              className="active:opacity-70"
+              style={{
                 backgroundColor: FLX.gold,
                 borderRadius: 12,
                 padding: 14,
                 alignItems: 'center',
                 justifyContent: 'center',
-                opacity: pressed ? 0.7 : 1,
-              })}
+              }}
             >
               <Ionicons name="share-outline" size={20} color={FLX.green} />
             </Pressable>

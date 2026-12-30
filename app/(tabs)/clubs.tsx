@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { View, ScrollView, TextInput, Pressable, RefreshControl, Image } from 'react-native'
+import { RemoteLogo } from '@/components/RemoteLogo'
 import { Text } from '@/components/Text'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import { api } from '@/lib/api'
-import { FLX } from '@/lib/theme'
+import { FLX, TAB_EDGES } from '@/lib/theme'
 
 interface ClubListing {
   id: string
@@ -53,7 +54,7 @@ export default function ClubsScreen() {
   )
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: FLX.green }}>
+    <SafeAreaView edges={TAB_EDGES} style={{ flex: 1, backgroundColor: FLX.green }}>
       {/* Header */}
       <View style={{ paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12 }}>
         <Text style={{ color: '#fff', fontSize: 24, fontWeight: 'bold', marginBottom: 4 }}>Samarbejdsklubber</Text>
@@ -143,11 +144,7 @@ export default function ClubsScreen() {
                     overflow: 'hidden',
                     flexShrink: 0,
                   }}>
-                    <Image
-                      source={{ uri: (listing.logoUrl ?? listing.club.logoUrl)! }}
-                      style={{ width: 44, height: 44 }}
-                      resizeMode="contain"
-                    />
+                    <RemoteLogo url={(listing.logoUrl ?? listing.club.logoUrl)!} size={44} />
                   </View>
                 ) : null}
 
