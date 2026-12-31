@@ -2,7 +2,7 @@
 // runtime version is a fingerprint of the whole config, so an Android setting in app.json
 // would also change the iPhone app's fingerprint and cut installed apps off from updates.
 // EAS sets EAS_BUILD_PLATFORM while it builds; scripts/ship.mjs sets APP_PLATFORM.
-const { withMainApplication } = require('expo/config-plugins')
+const { withGradleProperties, withMainApplication } = require('expo/config-plugins')
 
 const isAndroid = (process.env.EAS_BUILD_PLATFORM || process.env.APP_PLATFORM) === 'android'
 
@@ -22,9 +22,23 @@ function withDarkTheme(config) {
     })
 }
 
+/**
+ * Runs R8 on the store build: it removes unused code and shortens names. Google Play requires
+ * it from February 2027. The libraries bring their own rules for what R8 must keep. Unused
+ * images are not removed (shrinkResources), since React Native finds images by name.
+ */
+function withCodeShrinking(config) {
+    return withGradleProperties(config, mod => {
+        const key = 'android.enableMinifyInReleaseBuilds'
+        mod.modResults = mod.modResults.filter(p => !(p.type === 'property' && p.key === key))
+        mod.modResults.push({ type: 'property', key, value: 'true' })
+        return mod
+    })
+}
+
 module.exports = ({ config }) => {
     if (!isAndroid) return config
-    return withDarkTheme({
+    return withCodeShrinking(withDarkTheme({
         ...config,
         // Our green shows behind the phone's own buttons, not a grey or white bar
         androidNavigationBar: { enforceContrast: false },
@@ -38,5 +52,5 @@ module.exports = ({ config }) => {
                 'android.permission.SYSTEM_ALERT_WINDOW',
             ],
         },
-    })
+    }))
 }
